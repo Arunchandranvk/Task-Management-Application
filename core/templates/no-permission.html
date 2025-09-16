@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Access Denied - Task Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(120deg, #2980b9, #6dd5fa, #fff);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #2c3e50;
+        }
+        
+        .error-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 3rem 2.5rem 2.5rem 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(44, 62, 80, 0.15);
+            width: 100%;
+            max-width: 450px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin: 1rem;
+        }
+        
+        .error-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #e74c3c, #f39c12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            margin-bottom: 1.5rem;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .error-container h1 {
+            color: #e74c3c;
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .error-container h2 {
+            color: #2980b9;
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+        }
+        
+        .error-message {
+            color: #636e72;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            max-width: 350px;
+        }
+        
+        .error-details {
+            background: rgba(231, 76, 60, 0.1);
+            border-left: 4px solid #e74c3c;
+            padding: 1rem 1.5rem;
+            border-radius: 0 6px 6px 0;
+            margin-bottom: 2rem;
+            width: 100%;
+        }
+        
+        .error-details p {
+            color: #c0392b;
+            font-weight: 500;
+            margin: 0;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 120px;
+            justify-content: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, #2980b9, #6dd5fa);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #2574a9, #48b1f3);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(41, 128, 185, 0.3);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .btn-secondary {
+            background: rgba(108, 117, 125, 0.1);
+            color: #6c757d;
+            border: 2px solid rgba(108, 117, 125, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(108, 117, 125, 0.2);
+            color: #495057;
+            text-decoration: none;
+            border-color: rgba(108, 117, 125, 0.5);
+        }
+        
+        .btn-logout {
+            background: linear-gradient(90deg, #e74c3c, #f39c12);
+            color: white;
+        }
+        
+        .btn-logout:hover {
+            background: linear-gradient(90deg, #c0392b, #e67e22);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(231, 76, 60, 0.3);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .footer {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: rgba(44, 62, 80, 0.6);
+            text-align: center;
+        }
+        
+        .help-text {
+            background: rgba(52, 152, 219, 0.1);
+            border: 1px solid rgba(52, 152, 219, 0.2);
+            border-radius: 6px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: #2980b9;
+        }
+        
+        .help-text strong {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #1f4e79;
+        }
+        
+        @media (max-width: 480px) {
+            .error-container {
+                padding: 2rem 1.5rem;
+                margin: 0.5rem;
+            }
+            
+            .error-container h1 {
+                font-size: 1.8rem;
+            }
+            
+            .error-container h2 {
+                font-size: 1.3rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-icon">
+            🚫
+        </div>
+        <div hidden>
+            {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+                <button type="button" class="close-btn" onclick="this.parentElement.style.display='none'">&times;</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        </div>
+        <h1>403</h1>
+        <h2>Access Denied</h2>
+        
+        <p class="error-message">
+            You do not have the required permissions to view this page. 
+            Please contact your administrator if you believe this is an error.
+        </p>
+        
+        <div class="error-details">
+            <p>Insufficient privileges for this resource</p>
+        </div>
+        
+        <div class="action-buttons">
+            <a href="javascript:history.back()" class="btn btn-secondary">
+                ← Go Back
+            </a>
+            
+        </div>
+        
+        <div class="help-text">
+            <strong>Need help?</strong>
+            If you believe you should have access to this page, please contact your system administrator or try logging in with a different account.
+        </div>
+        
+        <div class="footer">
+            &copy; {{ year|default:"2025" }} Task Management System
+        </div>
+    </div>
+</body>
+</html> 

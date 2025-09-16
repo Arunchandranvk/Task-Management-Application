@@ -1,0 +1,202 @@
+{% extends "admin-dashboard.html" %}
+{% block dashboard-superadmin %}
+
+<style>
+    .header-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .table-container {
+        background: white;
+        border-radius: 4px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 800px;
+    }
+
+    th, td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+    }
+
+    th {
+        background: #f8f9fa;
+        font-weight: 600;
+        color: #2980b9;
+    }
+
+    tr:hover {
+        background: #f8f9fa;
+    }
+
+    .role-badge {
+        background: #e3f2fd;
+        color: #1976d2;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+    }
+
+    .status-badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+    }
+
+    .status-badge.active {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+
+    .status-badge.inactive {
+        background: #ffebee;
+        color: #c62828;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+        border: none;
+    }
+
+    .btn-primary {
+        background: #2980b9;
+        color: white;
+    }
+
+    .btn-sm {
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+
+    .btn-edit {
+        background: #f0f2f5;
+        color: #2980b9;
+        margin-right: 5px;
+    }
+
+    .btn-delete {
+        background: #ffebee;
+        color: #c62828;
+    }
+
+    .actions {
+        white-space: nowrap;
+    }
+
+    .success-message {
+        color: #155724;
+        background: #d4edda;
+        padding: 0.5rem;
+        border-radius: 4px;
+        margin-bottom: 1rem;
+        text-align: center;
+        width: 100%;
+    }
+    
+    .error-message {
+        color: #d8000c;
+        background: #ffbaba;
+        padding: 0.5rem;
+        border-radius: 4px;
+        margin-bottom: 1rem;
+        text-align: center;
+        width: 100%;
+    }
+    
+    .info-message {
+        color: #0c5460;
+        background: #d1ecf1;
+        padding: 0.5rem;
+        border-radius: 4px;
+        margin-bottom: 1rem;
+        text-align: center;
+        width: 100%;
+    }
+
+    @media (max-width: 768px) {
+        .header-actions {
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+    }
+</style>
+
+    <div class="header-actions">
+        <h2>Users List</h2>
+       
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="{% if message.tags == 'error' %}error-message{% elif message.tags == 'success' %}success-message{% else %}info-message{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Created At</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.full_name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td><span class="role-badge">{{ user.role|title }}</span></td>
+                    <td>
+                        <span class="status-badge {% if user.is_active %}active{% else %}inactive{% endif %}">
+                            {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ user.created_at|date:"M d, Y" }}</td>
+                    {% if request.user.is_superuser %}
+                    <td class="actions">
+                        <a href="{% url 'update-user' user.uid %}" class="btn btn-sm btn-edit">Edit</a>
+                        <a href="{% url 'delete-user' user.uid %}" class="btn btn-sm btn-delete">Delete</a>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">No users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{% url 'admins-dashboard' %}" style="display: inline-block; margin-top: 1rem; padding: 0.5rem 1.2rem; background: linear-gradient(90deg, #2980b9, #6dd5fa); color: #fff; border-radius: 4px; text-decoration: none;">Back</a>
+
+    
+
+{% endblock %}

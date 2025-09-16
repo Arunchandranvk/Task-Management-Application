@@ -1,0 +1,156 @@
+{% extends "admin-dashboard.html" %}
+{% block dashboard-superadmin %}
+
+
+<style>
+    .task-container {
+        background: white;
+        padding: 20px;
+        border-radius: 4px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .header-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 800px;
+    }
+
+    th, td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+    }
+
+    th {
+        background: #f8f9fa;
+        font-weight: 600;
+        color: #2980b9;
+    }
+
+    tr:hover {
+        background: #f8f9fa;
+    }
+
+    .status-badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-in_progress {
+        background: #cce5ff;
+        color: #004085;
+    }
+
+    .status-completed {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .actions {
+        display: flex;
+        gap: 5px;
+    }
+
+    .btn-sm {
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+
+    .btn-info {
+        background: #17a2b8;
+        color: white;
+    }
+
+    .btn-edit {
+        background: #f0f2f5;
+        color: #2980b9;
+    }
+
+    .btn-delete {
+        background: #ffebee;
+        color: #c62828;
+    }
+</style>
+
+
+<div class="task-container">
+    <div class="header-actions">
+        <h2>Tasks</h2>
+        {% if request.user.role in 'superadmin,admin' %}
+        <a href="{% url 'task-create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Create Task
+        </a>
+        {% endif %}
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="{% if message.tags == 'error' %}error-message{% elif message.tags == 'success' %}success-message{% else %}info-message{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Title</th>
+                    <th>Assigned To</th>
+                    <th>Assigned By</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ task.title }}</td>
+                    <td>{{ task.assigned_to.full_name }}</td>
+                    <td>{{ task.assigned_to.full_name }}</td>
+                    <td>{{ task.due_date|date:"M d, Y H:i" }}</td>
+                    <td>
+                        <span class="status-badge status-{{ task.status }}">
+                            {{ task.status|title }}
+                        </span>
+                    </td>
+                    <td class="actions">
+                        <a href="{% url 'task-detail' task.id %}" class="btn btn-sm btn-info">View</a>
+                        <a href="{% url 'task-update' task.id %}" class="btn btn-sm btn-edit">Edit</a>
+                        {% if request.user.role in 'superadmin,admin' %}
+                        <a href="{% url 'task-delete' task.id %}" class="btn btn-sm btn-delete">Delete</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">No tasks found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

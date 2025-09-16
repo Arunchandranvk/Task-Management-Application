@@ -1,0 +1,128 @@
+{% extends "admin-dashboard.html" %}
+{% block dashboard-superadmin %}
+
+
+<style>
+    .delete-container {
+        background: white;
+        padding: 20px;
+        border-radius: 4px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .header-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .delete-confirmation {
+        text-align: center;
+        padding: 20px;
+    }
+
+    .warning-text {
+        font-size: 18px;
+        color: #dc3545;
+        margin-bottom: 20px;
+    }
+
+    .user-details {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 4px;
+        margin: 20px 0;
+        text-align: left;
+    }
+
+    .user-details p {
+        margin: 10px 0;
+    }
+
+    .warning-message {
+        color: #856404;
+        background-color: #fff3cd;
+        padding: 10px;
+        border-radius: 4px;
+        margin: 20px 0;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+        border: none;
+    }
+
+    .btn-danger {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #c82333;
+    }
+
+    .btn-secondary {
+        background: #f0f2f5;
+        color: #2980b9;
+    }
+</style>
+
+<div class="delete-container">
+    <div class="header-actions">
+        <h2>Delete User</h2>
+        {% if object.role == 'user' %}
+            <a href="{% url 'users-list' %}" class="btn btn-secondary">Back to Users List</a>
+        {% else %}
+            <a href="{% url 'admins-list' %}" class="btn btn-secondary">Back to Admins List</a>
+        {% endif %}
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="{% if message.tags == 'error' %}error-message{% elif message.tags == 'success' %}success-message{% else %}info-message{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="delete-confirmation">
+        <p class="warning-text">Are you sure you want to delete the user "{{ object.username }}"?</p>
+        <div class="user-details">
+            <p><strong>Username:</strong> {{ object.username }}</p>
+            <p><strong>Full Name:</strong> {{ object.full_name }}</p>
+            <p><strong>Email:</strong> {{ object.email }}</p>
+            <p><strong>Role:</strong> {{ object.role|title }}</p>
+        </div>
+        <div class="warning-message">
+            This action cannot be undone.
+        </div>
+        <form method="post" class="delete-form">
+            {% csrf_token %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-danger">Delete User</button>
+                {% if object.role == 'user' %}
+                    <a href="{% url 'users-list' %}" class="btn btn-secondary">Cancel</a>
+                {% else %}
+                    <a href="{% url 'admins-list' %}" class="btn btn-secondary">Cancel</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+
+{% endblock %}

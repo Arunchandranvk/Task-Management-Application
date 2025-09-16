@@ -1,0 +1,208 @@
+{% extends "admin-dashboard.html" %}
+{% block dashboard-superadmin %}
+
+
+<style>
+    .form-container {
+        background: white;
+        padding: 20px;
+        border-radius: 4px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .header-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .task-form {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .form-group label {
+        font-weight: 500;
+        color: #333;
+    }
+
+    .form-control,
+    .form-select {
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        outline: none;
+        border-color: #2980b9;
+    }
+
+    .help-text {
+        color: #666;
+        font-size: 12px;
+    }
+
+    .error-feedback {
+        color: #dc3545;
+        font-size: 12px;
+    }
+
+    .form-actions {
+        margin-top: 20px;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+        border: none;
+    }
+
+    .btn-primary {
+        background: #2980b9;
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #f0f2f5;
+        color: #2980b9;
+    }
+    .completion-fields {
+        border: 1px solid #e9ecef;
+        padding: 15px;
+        margin-top: 10px;
+        border-radius: 4px;
+        background-color: #f8f9fa;
+    }
+
+    .completion-fields:not(.show) {
+        display: none;
+    }
+
+    .completion-fields h3 {
+        color: #2980b9;
+        font-size: 1.1rem;
+        margin-bottom: 15px;
+    }
+
+    .required-field::after {
+        content: " *";
+        color: #dc3545;
+    }
+</style>
+
+<div class="form-container">
+    <div class="header-actions">
+        <h2>{% if object %}Update Task{% else %}Create Task{% endif %}</h2>
+        <a href="{% url 'task-list' %}" class="btn btn-secondary">
+            Back to Tasks
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="{% if message.tags == 'error' %}error-message{% elif message.tags == 'success' %}success-message{% else %}info-message{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" class="task-form">
+        {% csrf_token %}
+        
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+                <small class="help-text">{{ field.help_text }}</small>
+            {% endif %}
+            {% if field.errors %}
+                {% for error in field.errors %}
+                    <div class="error-feedback">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                {% if object %}Update Task{% else %}Create Task{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+
+
+<script>
+    // Function to toggle completion fields based on status
+    function toggleCompletionFields(selectElement) {
+        const completionFields = document.getElementById('completionFields');
+        const completionReport = document.getElementById('id_completion_report');
+        const workedHours = document.getElementById('id_worked_hours');
+        
+        if (selectElement.value === 'completed') {
+            completionFields.classList.add('show');
+            completionReport.required = true;
+            workedHours.required = true;
+            
+            // Add required indicator to labels
+            document.querySelector('label[for="id_completion_report"]').classList.add('required-field');
+            document.querySelector('label[for="id_worked_hours"]').classList.add('required-field');
+        } else {
+            completionFields.classList.remove('show');
+            completionReport.required = false;
+            workedHours.required = false;
+            
+            // Remove required indicator from labels
+            document.querySelector('label[for="id_completion_report"]').classList.remove('required-field');
+            document.querySelector('label[for="id_worked_hours"]').classList.remove('required-field');
+        }
+    }
+
+    // Initialize completion fields on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        const statusSelect = document.getElementById('id_status');
+        if (statusSelect) {
+            // Wrap completion fields in a container
+            const completionReport = document.querySelector('.form-group:has(#id_completion_report)');
+            const workedHours = document.querySelector('.form-group:has(#id_worked_hours)');
+            
+            if (completionReport && workedHours) {
+                const wrapper = document.createElement('div');
+                wrapper.id = 'completionFields';
+                wrapper.className = 'completion-fields';
+                
+                const heading = document.createElement('h3');
+                heading.textContent = 'Task Completion Details';
+                wrapper.appendChild(heading);
+                
+                completionReport.parentNode.insertBefore(wrapper, completionReport);
+                wrapper.appendChild(completionReport);
+                wrapper.appendChild(workedHours);
+                
+                // Initial toggle based on current status
+                toggleCompletionFields(statusSelect);
+            }
+        }
+    });
+</script>
+
+{% endblock %}
